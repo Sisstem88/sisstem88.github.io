@@ -1,0 +1,15 @@
+<svg viewBox="0 0 84 84" width="84" height="84" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Parallax monochrome application icon">
+  <defs>
+    <radialGradient id="parallax-mono-glow" cx="50%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="65%" stop-color="#969BA3" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#18191B" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="81" height="81" rx="19" fill="#18191B" stroke="#2D3035" stroke-width="1.25" />
+  <circle cx="43" cy="46" r="32" fill="url(#parallax-mono-glow)" />
+  <polygon points="42,15 16,60 68,60" stroke="#6E7278" stroke-width="4.2" stroke-linejoin="round" />
+  <polygon points="47.5,24.5 22.5,51.5 58.5,61.5" stroke="#969BA3" stroke-width="4.2" stroke-linejoin="round" />
+  <polygon points="48.5,35.5 31.5,45.5 48.5,55.5" stroke="#B4B9C1" stroke-width="4.4" stroke-linejoin="round" />
+  <circle cx="42.5" cy="45.5" r="4.2" fill="#B4B9C1" />
+</svg>

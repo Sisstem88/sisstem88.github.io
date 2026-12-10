@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "id": "parallax",
+      "name": "Parallax",
+      "tagline": "Fast, private, local-first business intelligence on your desktop. Powered by embedded DuckDB with plain SQL and single-file HTML exports.",
+      "category": "Analytics",
+      "status": "Active",
+      "version": "v0.2.1",
+      "licence": "GPLv3",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "icon": "./icons/parallax.svg",
+      "siteUrl": "https://sisstem88.github.io/Parallax/",
+      "repo": "Sisstem88/Parallax",
+      "releasesUrl": "https://github.com/Sisstem88/Parallax/releases"
+    },
+    {
+      "id": "apogee",
+      "name": "Apogee",
+      "tagline": "Orbital task and project planner stored in plain .apogee JSON files. Proximity is priority — offline, portable, and built for focus.",
+      "category": "Productivity",
+      "status": "Active",
+      "version": "v1.1.0",
+      "licence": "GPLv3",
+      "platforms": ["macOS", "Windows", "Linux", "Web"],
+      "icon": "./icons/apogee.svg",
+      "siteUrl": "https://sisstem88.github.io/Apogee/",
+      "repo": "Sisstem88/Apogee",
+      "releasesUrl": "https://github.com/Sisstem88/Apogee/releases"
+    }
+  ]
+}
