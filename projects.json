@@ -38,9 +38,9 @@
       "licence": "MIT",
       "platforms": ["Linux", "macOS", "Windows", "Web"],
       "icon": "./icons/loom.svg",
-      "siteUrl": "https://anxand.github.io/Loom/",
-      "repo": "AnxAnd/Loom",
-      "releasesUrl": "https://github.com/AnxAnd/Loom/releases"
+      "siteUrl": "https://sisstem88.github.io/Loom/",
+      "repo": "Sisstem88/Loom",
+      "releasesUrl": "https://github.com/Sisstem88/Loom/releases"
     }
   ]
 }
