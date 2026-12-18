@@ -1,0 +1,22 @@
+<svg viewBox="0 0 84 84" width="512" height="512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Loom monochrome squircle icon">
+  <defs>
+    <radialGradient id="loom-mono-glow-sq" cx="50%" cy="50%" r="44%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="65%" stop-color="#969BA3" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#18191B" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="81" height="81" rx="19" fill="#18191B" stroke="#2D3035" stroke-width="1.25" />
+  <circle cx="42" cy="42" r="32" fill="url(#loom-mono-glow-sq)" />
+  <path d="M42 46L52 38H59L65 32V28" stroke="#6E7278" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M29 42H21" stroke="#6E7278" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M42 64V38L49 30V20" stroke="#969BA3" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 64V54L29 42V29L23 23" stroke="#E2E5EA" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="42" cy="64" r="3.6" fill="#18191B" stroke="#F5F6F7" stroke-width="2.6" />
+  <circle cx="29" cy="42" r="3.4" fill="#18191B" stroke="#F5F6F7" stroke-width="2.5" />
+  <circle cx="22" cy="22" r="4.2" fill="#18191B" stroke="#F5F6F7" stroke-width="2.8" />
+  <circle cx="19" cy="42" r="3.2" fill="#18191B" stroke="#969BA3" stroke-width="2.3" />
+  <circle cx="49" cy="20" r="3.8" fill="#18191B" stroke="#B4B9C1" stroke-width="2.5" />
+  <circle cx="49" cy="30" r="2.8" fill="#18191B" stroke="#969BA3" stroke-width="2.2" />
+  <circle cx="65" cy="28" r="3.8" fill="#18191B" stroke="#969BA3" stroke-width="2.5" />
+</svg>
