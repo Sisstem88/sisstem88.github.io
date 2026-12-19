@@ -3,7 +3,6 @@
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const CIPHER_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-*#';
-  const RELEASE_CACHE_TTL_MS = 15 * 60 * 1000;
 
   const state = {
     projects: [],
@@ -12,6 +11,7 @@
   };
 
   const gridEl = document.getElementById('launcher-grid');
+  const controlsEl = document.getElementById('launcher-controls');
   const filtersEl = document.getElementById('category-filters');
   const searchInput = document.getElementById('app-search');
   const countPillEl = document.getElementById('suite-count-pill');
@@ -58,7 +58,7 @@
     let statusKey = 'dev';
     if (statusLower.includes('active') || statusLower.includes('stable') || statusLower.includes('live')) {
       statusKey = 'active';
-    } else if (statusLower.includes('beta') || statusLower.includes('preview')) {
+    } else if (statusLower.includes('beta') || statusLower.includes('preview') || statusLower.includes('early')) {
       statusKey = 'beta';
     }
 
@@ -74,60 +74,12 @@
       licence: String(raw.licence || raw.license || 'GPLv3').trim(),
       platforms: Array.isArray(raw.platforms) ? raw.platforms.map((p) => String(p)) : [],
       icon: raw.icon ? String(raw.icon).trim() : buildFallbackIconDataUri(name),
+      preview: raw.preview ? String(raw.preview).trim() : '',
       siteUrl,
       repo,
       repoUrl,
       releasesUrl,
     };
-  }
-
-  async function fetchLatestReleaseTag(repo) {
-    if (!repo || window.location.protocol === 'file:') return null;
-
-    const cacheKey = `ss88_release_${repo}`;
-    try {
-      const cachedRaw = sessionStorage.getItem(cacheKey);
-      if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw);
-        if (Date.now() - cached.timestamp < RELEASE_CACHE_TTL_MS) {
-          return cached.tag || null;
-        }
-      }
-    } catch (_) {
-      // Ignore sessionStorage access errors in restricted contexts.
-    }
-
-    try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-        headers: { Accept: 'application/vnd.github+json' },
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const tag = data && data.tag_name ? String(data.tag_name) : null;
-
-      try {
-        sessionStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), tag }));
-      } catch (_) {
-        // Ignore storage quota/privacy errors.
-      }
-      return tag;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function hydrateLiveVersions() {
-    state.projects.forEach(async (project) => {
-      if (!project.repo) return;
-      const liveTag = await fetchLatestReleaseTag(project.repo);
-      if (!liveTag || liveTag === project.version) return;
-
-      project.version = liveTag;
-      const badge = document.querySelector(`[data-version-for="${CSS.escape(project.id)}"]`);
-      if (badge) {
-        badge.textContent = liveTag;
-      }
-    });
   }
 
   // =========================================================================
@@ -255,6 +207,19 @@
 
     top.appendChild(badges);
     card.appendChild(top);
+
+    if (project.preview) {
+      const previewLink = createExternalLink(primaryHref, '', 'card-preview');
+      previewLink.setAttribute('aria-label', `${project.name} screenshot preview`);
+      const previewImg = document.createElement('img');
+      previewImg.src = project.preview;
+      previewImg.alt = `${project.name} interface screenshot`;
+      previewImg.width = 1440;
+      previewImg.height = 900;
+      previewImg.loading = 'lazy';
+      previewLink.appendChild(previewImg);
+      card.appendChild(previewLink);
+    }
 
     // Body: eyebrow + title + description + platforms
     const body = document.createElement('div');
@@ -385,18 +350,17 @@
         countPillEl.textContent = `${padded} ${count === 1 ? 'APP' : 'APPS'}`;
       }
 
+      if (controlsEl) {
+        // Hide premature search/category filtering until the suite grows to 8+ apps
+        controlsEl.hidden = state.projects.length < 8;
+      }
+
       renderCategoryFilters();
       renderCards();
-      hydrateLiveVersions();
     } catch (err) {
-      if (countPillEl) {
+      // Preserve pre-rendered static HTML cards when running from file:// or offline
+      if (countPillEl && !gridEl?.children.length) {
         countPillEl.textContent = 'MANIFEST UNAVAILABLE';
-      }
-      if (gridEl) {
-        const hint = window.location.protocol === 'file:'
-          ? 'Serve this directory over HTTP (for example: python3 -m http.server) so browsers can load projects.json.'
-          : `Could not load projects.json (${err.message}).`;
-        renderEmptyState('Unable to load application suite', hint, false);
       }
     }
   }
@@ -437,12 +401,10 @@
     function syncIsoAccessibility() {
       if (prefersReducedMotion.matches) {
         isoTrigger.classList.remove('is-exploded');
-        isoTrigger.removeAttribute('role');
-        isoTrigger.removeAttribute('tabindex');
+        isoTrigger.disabled = true;
         isoTrigger.removeAttribute('aria-pressed');
       } else {
-        isoTrigger.setAttribute('role', 'button');
-        isoTrigger.setAttribute('tabindex', '0');
+        isoTrigger.disabled = false;
         if (!isoTrigger.hasAttribute('aria-pressed')) {
           isoTrigger.setAttribute('aria-pressed', 'false');
         }
@@ -465,10 +427,7 @@
 
     isoTrigger.addEventListener('click', () => toggleExploded());
     isoTrigger.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        toggleExploded();
-      } else if (event.key === 'Escape') {
+      if (event.key === 'Escape') {
         toggleExploded(false);
       }
     });
@@ -534,9 +493,6 @@
   }
 
   const cipherHeadings = document.querySelectorAll('[data-cipher]');
-  cipherHeadings.forEach((heading) => {
-    heading.addEventListener('mouseenter', () => decodeHeading(heading));
-  });
 
   if ('IntersectionObserver' in window) {
     const cipherObserver = new IntersectionObserver(

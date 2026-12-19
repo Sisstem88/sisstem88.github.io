@@ -11,17 +11,16 @@
 
   <!-- Open Graph & Twitter Card -->
   <meta property="og:title" content="SISSTEM88 — Open-Source Software Suite" />
-  <meta property="og:description" content="Tools and apps built by the people who use them. Practical, local-first desktop software — fast, private, and shared openly." />
+  <meta property="og:description" content="Built by someone who uses them every day. Practical, local-first desktop software — fast, private, and shared openly." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sisstem88.github.io/" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://sisstem88.github.io/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SISSTEM88 — Open-Source Software Suite" />
   <meta name="twitter:description" content="Practical, local-first desktop tools built for speed, privacy, and transparency." />
-
-  <!-- Google Fonts: Space Grotesk (700), Inter (400, 500, 600), JetBrains Mono (400, 500) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <meta name="twitter:image" content="https://sisstem88.github.io/og-image.png" />
 
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -64,12 +63,11 @@
       <!-- ================================================================= -->
       <section aria-labelledby="hero-title" class="hero-section">
         <div class="hero-icon-col">
-          <div id="ss88-iso-trigger"
-               class="iso-stage"
-               role="button"
-               tabindex="0"
-               aria-pressed="false"
-               aria-label="SISSTEM88 monogram — hover or tap to inspect geometric layers in exploded isometric view">
+          <button type="button"
+                  id="ss88-iso-trigger"
+                  class="iso-stage"
+                  aria-pressed="false"
+                  aria-label="SISSTEM88 monogram — hover or tap to inspect geometric layers in exploded isometric view">
             <div class="iso-stack">
 
               <!-- Base Layer: Obsidian Rounded Squircle Tile & Axis Ticks -->
@@ -116,11 +114,11 @@
               </svg>
 
             </div>
-          </div>
+          </button>
         </div>
 
         <div class="hero-copy-col">
-          <p class="hero-eyebrow">INDEPENDENT OPEN-SOURCE LAB</p>
+          <p class="hero-eyebrow">SOLO OPEN-SOURCE LAB</p>
 
           <h1 id="hero-title"
               data-cipher="Sisstem88"
@@ -131,15 +129,15 @@
           </h1>
 
           <p class="hero-description">
-            Tools and apps built by the people who use them. Practical, local-first desktop software &mdash; fast, private, and shared openly.
+            Built by someone who uses them every day. Practical, local-first desktop software &mdash; fast, private, and shared openly.
           </p>
 
           <div class="hero-meta-strip" aria-label="Suite summary">
-            <span class="meta-pill" id="suite-count-pill">LOADING SUITE...</span>
+            <span class="meta-pill" id="suite-count-pill">03 APPS</span>
             <span class="meta-sep" aria-hidden="true">&middot;</span>
             <span class="meta-pill">LOCAL-FIRST</span>
             <span class="meta-sep" aria-hidden="true">&middot;</span>
-            <span class="meta-pill">GPLv3 OPEN SOURCE</span>
+            <span class="meta-pill">OPEN SOURCE (GPLv3 / MIT)</span>
           </div>
         </div>
       </section>
@@ -162,7 +160,7 @@
             </p>
           </div>
 
-          <div class="launcher-controls">
+          <div id="launcher-controls" class="launcher-controls" hidden>
             <div class="search-wrap">
               <label for="app-search" class="sr-only">Filter applications</label>
               <input id="app-search"
@@ -178,13 +176,113 @@
                  class="filter-row"
                  role="group"
                  aria-label="Filter applications by category">
-              <!-- Populated dynamically from projects.json -->
+              <!-- Populated dynamically from projects.json when 8+ apps exist -->
             </div>
           </div>
         </div>
 
         <div id="launcher-grid" class="launcher-grid" aria-live="polite">
-          <!-- Populated dynamically from projects.json -->
+          <!-- Static fallback cards so crawlers and no-JS browsers see the full suite immediately -->
+          <article class="app-card" data-project-id="parallax">
+            <div class="card-top">
+              <a href="https://sisstem88.github.io/Parallax/" target="_blank" rel="noopener noreferrer" class="card-icon-link" aria-label="Open Parallax">
+                <img class="card-icon" src="./icons/parallax.svg" alt="Parallax icon" width="56" height="56" loading="lazy" />
+              </a>
+              <div class="card-badges">
+                <span class="status-pill" data-status="beta"><span class="status-dot" aria-hidden="true"></span><span>Beta</span></span>
+                <span class="version-pill" data-version-for="parallax">v0.2.1</span>
+              </div>
+            </div>
+            <a href="https://sisstem88.github.io/Parallax/" target="_blank" rel="noopener noreferrer" class="card-preview" aria-label="Parallax screenshot preview">
+              <img src="./assets/parallax-preview.png" alt="Parallax local business intelligence workspace screenshot" width="1440" height="900" loading="lazy" />
+            </a>
+            <div class="card-body">
+              <p class="card-eyebrow">01 &middot; Analytics &middot; GPLv3</p>
+              <h3 class="card-title">Parallax</h3>
+              <p class="card-description">A fast, private BI tool that runs locally on your desktop &mdash; offline and free. Powered by embedded DuckDB with plain SQL and single-file HTML exports.</p>
+              <ul class="platform-list" aria-label="Supported platforms">
+                <li class="platform-chip">macOS</li>
+                <li class="platform-chip">Windows</li>
+                <li class="platform-chip">Linux</li>
+              </ul>
+            </div>
+            <div class="card-actions">
+              <a href="https://sisstem88.github.io/Parallax/" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Site &#8599;</a>
+              <div class="card-secondary-links">
+                <a href="https://github.com/Sisstem88/Parallax/releases" target="_blank" rel="noopener noreferrer" class="secondary-link">Releases &#8599;</a>
+                <span class="link-sep" aria-hidden="true">&middot;</span>
+                <a href="https://github.com/Sisstem88/Parallax" target="_blank" rel="noopener noreferrer" class="secondary-link">Source &#8599;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="app-card" data-project-id="apogee">
+            <div class="card-top">
+              <a href="https://sisstem88.github.io/Apogee/" target="_blank" rel="noopener noreferrer" class="card-icon-link" aria-label="Open Apogee">
+                <img class="card-icon" src="./icons/apogee.svg" alt="Apogee icon" width="56" height="56" loading="lazy" />
+              </a>
+              <div class="card-badges">
+                <span class="status-pill" data-status="beta"><span class="status-dot" aria-hidden="true"></span><span>Beta</span></span>
+                <span class="version-pill" data-version-for="apogee">v1.1.0</span>
+              </div>
+            </div>
+            <a href="https://sisstem88.github.io/Apogee/" target="_blank" rel="noopener noreferrer" class="card-preview" aria-label="Apogee screenshot preview">
+              <img src="./assets/apogee-preview.png" alt="Apogee orbital project planner screenshot" width="1440" height="900" loading="lazy" />
+            </a>
+            <div class="card-body">
+              <p class="card-eyebrow">02 &middot; Productivity &middot; GPLv3</p>
+              <h3 class="card-title">Apogee</h3>
+              <p class="card-description">Orbital task and project planner stored in plain .apogee JSON files. Proximity is priority &mdash; offline, local-first, and works with your brain, not against it.</p>
+              <ul class="platform-list" aria-label="Supported platforms">
+                <li class="platform-chip">macOS</li>
+                <li class="platform-chip">Windows</li>
+                <li class="platform-chip">Linux</li>
+                <li class="platform-chip">Web</li>
+              </ul>
+            </div>
+            <div class="card-actions">
+              <a href="https://sisstem88.github.io/Apogee/" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Site &#8599;</a>
+              <div class="card-secondary-links">
+                <a href="https://github.com/Sisstem88/Apogee/releases" target="_blank" rel="noopener noreferrer" class="secondary-link">Releases &#8599;</a>
+                <span class="link-sep" aria-hidden="true">&middot;</span>
+                <a href="https://github.com/Sisstem88/Apogee" target="_blank" rel="noopener noreferrer" class="secondary-link">Source &#8599;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="app-card" data-project-id="loom">
+            <div class="card-top">
+              <a href="https://sisstem88.github.io/Loom/" target="_blank" rel="noopener noreferrer" class="card-icon-link" aria-label="Open Loom">
+                <img class="card-icon" src="./icons/loom.svg" alt="Loom icon" width="56" height="56" loading="lazy" />
+              </a>
+              <div class="card-badges">
+                <span class="status-pill" data-status="beta"><span class="status-dot" aria-hidden="true"></span><span>Early Access</span></span>
+                <span class="version-pill" data-version-for="loom">v1.0.1</span>
+              </div>
+            </div>
+            <a href="https://sisstem88.github.io/Loom/" target="_blank" rel="noopener noreferrer" class="card-preview" aria-label="Loom screenshot preview">
+              <img src="./assets/loom-preview.png" alt="Loom spatial DAG AI studio screenshot" width="1440" height="900" loading="lazy" />
+            </a>
+            <div class="card-body">
+              <p class="card-eyebrow">03 &middot; AI Studio &middot; MIT</p>
+              <h3 class="card-title">Loom</h3>
+              <p class="card-description">Branchable spatial DAG AI studio running locally on llama.cpp. Preview live sandboxed artefacts and manage GGUF models from source with no bundler step.</p>
+              <ul class="platform-list" aria-label="Supported platforms">
+                <li class="platform-chip">Linux</li>
+                <li class="platform-chip">macOS</li>
+                <li class="platform-chip">Windows</li>
+                <li class="platform-chip">Web</li>
+              </ul>
+            </div>
+            <div class="card-actions">
+              <a href="https://sisstem88.github.io/Loom/" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Site &#8599;</a>
+              <div class="card-secondary-links">
+                <a href="https://github.com/Sisstem88/Loom/releases" target="_blank" rel="noopener noreferrer" class="secondary-link">Releases &#8599;</a>
+                <span class="link-sep" aria-hidden="true">&middot;</span>
+                <a href="https://github.com/Sisstem88/Loom" target="_blank" rel="noopener noreferrer" class="secondary-link">Source &#8599;</a>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -297,8 +395,18 @@
           <div class="about-identity">
             <div class="about-identity-meta">
               <span class="about-name">James Edwards</span>
-              <span class="about-role">Independent Builder &middot; United Kingdom</span>
+              <span class="about-role">Solo Builder &middot; United Kingdom</span>
             </div>
+            <a href="mailto:sisstem88@gmail.com"
+               class="btn-outline">
+              sisstem88@gmail.com
+            </a>
+            <a href="https://github.com/orgs/Sisstem88/discussions"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn-outline">
+              Discussions &#8599;
+            </a>
             <a href="https://github.com/AnxAnd"
                target="_blank"
                rel="noopener noreferrer"
@@ -357,12 +465,15 @@
       </a>
 
       <div class="footer-right">
-        <span class="footer-meta">GPLv3 Open Source &middot; United Kingdom</span>
+        <span class="footer-meta">Open source (GPLv3 / MIT) &middot; United Kingdom</span>
+        <a href="mailto:sisstem88@gmail.com" class="footer-link">
+          sisstem88@gmail.com
+        </a>
         <a href="https://github.com/Sisstem88/sisstem88.github.io"
            target="_blank"
            rel="noopener noreferrer"
            class="footer-link">
-          Manifest Source &#8599;
+          Site source &#8599;
         </a>
       </div>
     </footer>

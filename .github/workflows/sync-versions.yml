@@ -1,0 +1,59 @@
+name: Sync Project Versions
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync latest release tags into projects.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import fs from 'node:fs/promises';
+          const data = JSON.parse(await fs.readFile('projects.json', 'utf8'));
+          let updated = false;
+          for (const project of data.projects || []) {
+            if (!project.repo) continue;
+            const res = await fetch(`https://api.github.com/repos/${project.repo}/releases/latest`, {
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+              },
+            });
+            if (!res.ok) continue;
+            const release = await res.json();
+            if (release?.tag_name && release.tag_name !== project.version) {
+              project.version = release.tag_name;
+              updated = true;
+            }
+          }
+          if (updated) {
+            await fs.writeFile('projects.json', JSON.stringify(data, null, 2) + '\n', 'utf8');
+          }
+          EOF
+
+      - name: Commit updated projects.json if changed
+        run: |
+          if [ -n "$(git status --porcelain projects.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add projects.json
+            git commit -m "chore: sync project release versions"
+            git push
+          fi
