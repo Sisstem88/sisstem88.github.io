@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sync:
@@ -20,40 +21,72 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Sync latest release tags into projects.json
+      - name: Sync latest release tags into projects.json and index.html
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node --input-type=module - <<'EOF'
           import fs from 'node:fs/promises';
+
+          const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const escapeHtml = (value) => String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
           const data = JSON.parse(await fs.readFile('projects.json', 'utf8'));
-          let updated = false;
+          const originalHtml = await fs.readFile('index.html', 'utf8');
+          let html = originalHtml;
+          let projectsUpdated = false;
+
           for (const project of data.projects || []) {
-            if (!project.repo) continue;
-            const res = await fetch(`https://api.github.com/repos/${project.repo}/releases/latest`, {
-              headers: {
-                Accept: 'application/vnd.github+json',
-                Authorization: `Bearer ${process.env.GH_TOKEN}`,
-              },
-            });
-            if (!res.ok) continue;
-            const release = await res.json();
-            if (release?.tag_name && release.tag_name !== project.version) {
-              project.version = release.tag_name;
-              updated = true;
+            if (project.repo) {
+              const res = await fetch(`https://api.github.com/repos/${project.repo}/releases/latest`, {
+                headers: {
+                  Accept: 'application/vnd.github+json',
+                  Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                },
+              });
+              if (res.ok) {
+                const release = await res.json();
+                if (release?.tag_name && release.tag_name !== project.version) {
+                  project.version = release.tag_name;
+                  projectsUpdated = true;
+                }
+              }
+            }
+
+            if (project.id && project.version) {
+              const pillRegex = new RegExp(
+                `(<span\\s+class="version-pill"\\s+data-version-for="${escapeRegex(project.id)}">)([^<]*)(<\\/span>)`,
+                'g'
+              );
+              const safeVersion = escapeHtml(project.version);
+              html = html.replace(pillRegex, (_, prefix, _old, suffix) => `${prefix}${safeVersion}${suffix}`);
             }
           }
-          if (updated) {
+
+          if (projectsUpdated) {
             await fs.writeFile('projects.json', JSON.stringify(data, null, 2) + '\n', 'utf8');
+          }
+          if (html !== originalHtml) {
+            await fs.writeFile('index.html', html, 'utf8');
           }
           EOF
 
-      - name: Commit updated projects.json if changed
+      - name: Run site verification tests
+        run: node --test test/site.test.mjs
+
+      - name: Commit updated files and trigger Pages deploy if changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -n "$(git status --porcelain projects.json)" ]; then
+          if [ -n "$(git status --porcelain projects.json index.html)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add projects.json
+            git add projects.json index.html
             git commit -m "chore: sync project release versions"
             git push
+            gh workflow run pages.yml --ref "${{ github.ref_name }}"
           fi

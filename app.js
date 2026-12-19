@@ -17,22 +17,54 @@
   const countPillEl = document.getElementById('suite-count-pill');
 
   // =========================================================================
-  // 1. FALLBACK MONOGRAM ICON GENERATOR
+  // 1. FALLBACK MONOGRAM ICON GENERATOR & SANITISATION HELPERS
   // =========================================================================
+  function escapeXml(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&apos;',
+    }[ch]));
+  }
+
+  function sanitiseUrl(rawUrl) {
+    const value = String(rawUrl || '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+    if (!value || value.startsWith('//')) return '#';
+
+    if (/^https?:\/\//i.test(value)) {
+      try {
+        const parsed = new URL(value);
+        return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '#';
+      } catch {
+        return '#';
+      }
+    }
+
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)) {
+      return '#';
+    }
+
+    return value;
+  }
+
   function buildFallbackIconDataUri(name) {
     const letters = (name || 'SS')
       .trim()
       .split(/\s+/)
-      .map((part) => part[0] || '')
+      .map((part) => Array.from(part)[0] || '')
       .join('')
       .slice(0, 2)
       .toUpperCase() || 'SS';
+
+    const safeLetters = escapeXml(letters);
 
     const svg = [
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84" width="84" height="84" fill="none">',
       '<rect x="1.5" y="1.5" width="81" height="81" rx="19" fill="#18191B" stroke="#2D3035" stroke-width="1.25"/>',
       '<circle cx="42" cy="42" r="24" stroke="#3F444D" stroke-width="1.5" stroke-dasharray="4 4"/>',
-      `<text x="42" y="48" text-anchor="middle" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="22" letter-spacing="2" fill="#E5E7EB">${letters}</text>`,
+      `<text x="42" y="48" text-anchor="middle" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="22" letter-spacing="2" fill="#E5E7EB">${safeLetters}</text>`,
       '</svg>',
     ].join('');
 
@@ -48,10 +80,17 @@
     const repo = raw.repo ? String(raw.repo).trim() : '';
     const repoUrl = raw.repoUrl || (repo ? `https://github.com/${repo}` : '');
     const repoName = repo.includes('/') ? repo.split('/')[1] : '';
-    const siteUrl = raw.siteUrl !== undefined
+    const rawSiteUrl = raw.siteUrl !== undefined
       ? String(raw.siteUrl).trim()
       : (repoName ? `https://sisstem88.github.io/${repoName}/` : '');
-    const releasesUrl = raw.releasesUrl || (repoUrl ? `${repoUrl}/releases` : '');
+    const rawReleasesUrl = raw.releasesUrl || (repoUrl ? `${repoUrl}/releases` : '');
+    const siteUrl = rawSiteUrl ? sanitiseUrl(rawSiteUrl) : '';
+    const safeRepoUrl = repoUrl ? sanitiseUrl(repoUrl) : '';
+    const releasesUrl = rawReleasesUrl ? sanitiseUrl(rawReleasesUrl) : '';
+    const rawIcon = raw.icon ? sanitiseUrl(raw.icon) : '#';
+    const icon = rawIcon !== '#' ? rawIcon : buildFallbackIconDataUri(name);
+    const rawPreview = raw.preview ? sanitiseUrl(raw.preview) : '#';
+    const preview = rawPreview !== '#' ? rawPreview : '';
     const status = String(raw.status || 'Active').trim();
     const statusLower = status.toLowerCase();
 
@@ -73,12 +112,12 @@
       version: String(raw.version || '').trim(),
       licence: String(raw.licence || raw.license || 'GPLv3').trim(),
       platforms: Array.isArray(raw.platforms) ? raw.platforms.map((p) => String(p)) : [],
-      icon: raw.icon ? String(raw.icon).trim() : buildFallbackIconDataUri(name),
-      preview: raw.preview ? String(raw.preview).trim() : '',
-      siteUrl,
+      icon,
+      preview,
+      siteUrl: siteUrl !== '#' ? siteUrl : '',
       repo,
-      repoUrl,
-      releasesUrl,
+      repoUrl: safeRepoUrl !== '#' ? safeRepoUrl : '',
+      releasesUrl: releasesUrl !== '#' ? releasesUrl : '',
     };
   }
 
@@ -87,7 +126,7 @@
   // =========================================================================
   function createExternalLink(href, label, className) {
     const a = document.createElement('a');
-    a.href = href;
+    a.href = sanitiseUrl(href);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.className = className;
@@ -334,6 +373,83 @@
     });
   }
 
+  function syncStaticCardsIfNeeded(projects) {
+    if (!gridEl) return false;
+    const existingCards = Array.from(gridEl.children);
+    if (existingCards.length !== projects.length) return false;
+
+    for (let i = 0; i < projects.length; i++) {
+      const card = existingCards[i];
+      const project = projects[i];
+      if (!card.classList || !card.classList.contains('app-card')) return false;
+      if (card.dataset.projectId !== project.id) return false;
+
+      const titleEl = card.querySelector('.card-title');
+      if (!titleEl || titleEl.textContent.trim() !== project.name) return false;
+
+      const eyebrowEl = card.querySelector('.card-eyebrow');
+      const expectedEyebrow = `${project.indexNumber} \u00B7 ${project.category} \u00B7 ${project.licence}`;
+      if (!eyebrowEl || eyebrowEl.textContent.trim() !== expectedEyebrow) return false;
+
+      const descEl = card.querySelector('.card-description');
+      const actualDesc = descEl ? descEl.textContent.trim() : '';
+      if (actualDesc !== project.tagline) return false;
+
+      const platformEls = Array.from(card.querySelectorAll('.platform-chip'));
+      if (platformEls.length !== project.platforms.length) return false;
+      for (let j = 0; j < project.platforms.length; j++) {
+        if (platformEls[j].textContent.trim() !== project.platforms[j]) return false;
+      }
+
+      const primaryBtn = card.querySelector('.card-actions .btn-primary');
+      const expectedPrimaryHref = sanitiseUrl(project.siteUrl || project.repoUrl || '#');
+      if ((primaryBtn ? primaryBtn.getAttribute('href') : '#') !== expectedPrimaryHref) return false;
+
+      const expectedSecondaryHrefs = [];
+      if (project.releasesUrl) expectedSecondaryHrefs.push(sanitiseUrl(project.releasesUrl));
+      if (project.repoUrl && project.siteUrl) expectedSecondaryHrefs.push(sanitiseUrl(project.repoUrl));
+      const actualSecondaryLinks = Array.from(card.querySelectorAll('.card-secondary-links .secondary-link'));
+      if (actualSecondaryLinks.length !== expectedSecondaryHrefs.length) return false;
+      for (let j = 0; j < expectedSecondaryHrefs.length; j++) {
+        if (actualSecondaryLinks[j].getAttribute('href') !== expectedSecondaryHrefs[j]) return false;
+      }
+
+      const iconEl = card.querySelector('.card-icon');
+      if (!iconEl || iconEl.getAttribute('src') !== project.icon) return false;
+
+      const previewEl = card.querySelector('.card-preview img');
+      if ((previewEl ? previewEl.getAttribute('src') : '') !== project.preview) return false;
+
+      const versionEl = card.querySelector('.version-pill');
+      if (Boolean(versionEl) !== Boolean(project.version)) return false;
+
+      const statusPill = card.querySelector('.status-pill');
+      const statusTextEl = statusPill ? statusPill.querySelector('span:last-child') : null;
+      if (!statusPill || !statusTextEl) return false;
+    }
+
+    // All static card structures match; update only dynamic fields that changed
+    for (let i = 0; i < projects.length; i++) {
+      const card = existingCards[i];
+      const project = projects[i];
+      const versionEl = card.querySelector('.version-pill');
+      if (versionEl && versionEl.textContent.trim() !== project.version) {
+        versionEl.textContent = project.version;
+      }
+
+      const statusPill = card.querySelector('.status-pill');
+      const statusTextEl = statusPill.querySelector('span:last-child');
+      if (statusPill.dataset.status !== project.statusKey) {
+        statusPill.dataset.status = project.statusKey;
+      }
+      if (statusTextEl.textContent.trim() !== project.status) {
+        statusTextEl.textContent = project.status;
+      }
+    }
+
+    return true;
+  }
+
   async function initLauncher() {
     try {
       const response = await fetch('./projects.json', { cache: 'no-store' });
@@ -347,16 +463,24 @@
       if (countPillEl) {
         const count = state.projects.length;
         const padded = String(count).padStart(2, '0');
-        countPillEl.textContent = `${padded} ${count === 1 ? 'APP' : 'APPS'}`;
+        const nextCountText = `${padded} ${count === 1 ? 'APP' : 'APPS'}`;
+        if (countPillEl.textContent.trim() !== nextCountText) {
+          countPillEl.textContent = nextCountText;
+        }
       }
 
+      const showControls = state.projects.length >= 8;
       if (controlsEl) {
         // Hide premature search/category filtering until the suite grows to 8+ apps
-        controlsEl.hidden = state.projects.length < 8;
+        controlsEl.hidden = !showControls;
       }
 
-      renderCategoryFilters();
-      renderCards();
+      if (showControls) {
+        renderCategoryFilters();
+        renderCards();
+      } else if (!syncStaticCardsIfNeeded(state.projects)) {
+        renderCards();
+      }
     } catch (err) {
       // Preserve pre-rendered static HTML cards when running from file:// or offline
       if (countPillEl && !gridEl?.children.length) {
@@ -385,6 +509,7 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!controlsEl || controlsEl.hidden) return;
     const tag = document.activeElement ? document.activeElement.tagName : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (searchInput) {
@@ -398,13 +523,19 @@
   // =========================================================================
   const isoTrigger = document.getElementById('ss88-iso-trigger');
   if (isoTrigger) {
+    const defaultIsoLabel = isoTrigger.getAttribute('aria-label')
+      || 'SISSTEM88 monogram — hover or tap to inspect geometric layers in exploded isometric view';
+    const reducedIsoLabel = 'SISSTEM88 monogram';
+
     function syncIsoAccessibility() {
       if (prefersReducedMotion.matches) {
         isoTrigger.classList.remove('is-exploded');
         isoTrigger.disabled = true;
         isoTrigger.removeAttribute('aria-pressed');
+        isoTrigger.setAttribute('aria-label', reducedIsoLabel);
       } else {
         isoTrigger.disabled = false;
+        isoTrigger.setAttribute('aria-label', defaultIsoLabel);
         if (!isoTrigger.hasAttribute('aria-pressed')) {
           isoTrigger.setAttribute('aria-pressed', 'false');
         }

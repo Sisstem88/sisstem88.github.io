@@ -23,12 +23,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run site verification tests
+        run: node --test test/site.test.mjs
+      - name: Stage runtime site files
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html styles.css app.js projects.json favicon.svg og-image.png .nojekyll _site/
+          cp -r assets fonts icons _site/
+          rm -f _site/icons/sisstem88.svg
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artefact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
