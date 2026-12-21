@@ -8,7 +8,11 @@
       "status": "Beta",
       "version": "v0.2.1",
       "licence": "GPLv3",
-      "platforms": ["macOS", "Windows", "Linux"],
+      "platforms": [
+        "macOS",
+        "Windows",
+        "Linux"
+      ],
       "icon": "./icons/parallax.svg",
       "preview": "./assets/parallax-preview.png",
       "siteUrl": "https://sisstem88.github.io/Parallax/",
@@ -23,7 +27,12 @@
       "status": "Beta",
       "version": "v1.1.0",
       "licence": "GPLv3",
-      "platforms": ["macOS", "Windows", "Linux", "Web"],
+      "platforms": [
+        "macOS",
+        "Windows",
+        "Linux",
+        "Web"
+      ],
       "icon": "./icons/apogee.svg",
       "preview": "./assets/apogee-preview.png",
       "siteUrl": "https://sisstem88.github.io/Apogee/",
@@ -36,9 +45,14 @@
       "tagline": "Branchable spatial DAG AI studio running locally on llama.cpp. Preview live sandboxed artefacts and manage GGUF models from source with no bundler step.",
       "category": "AI Studio",
       "status": "Early Access",
-      "version": "v1.0.1",
+      "version": "v1.0.0",
       "licence": "MIT",
-      "platforms": ["Linux", "macOS", "Windows", "Web"],
+      "platforms": [
+        "Linux",
+        "macOS",
+        "Windows",
+        "Web"
+      ],
       "icon": "./icons/loom.svg",
       "preview": "./assets/loom-preview.png",
       "siteUrl": "https://sisstem88.github.io/Loom/",
