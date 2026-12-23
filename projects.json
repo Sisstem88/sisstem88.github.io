@@ -58,6 +58,26 @@
       "siteUrl": "https://sisstem88.github.io/Loom/",
       "repo": "Sisstem88/Loom",
       "releasesUrl": "https://github.com/Sisstem88/Loom/releases"
+    },
+    {
+      "id": "meridian",
+      "name": "Meridian",
+      "tagline": "Vertical-spine process mapping and operational economics studio. Spot slow detours, compare As-Is vs To-Be savings, and keep workflows straight.",
+      "category": "Process Mapping",
+      "status": "Active",
+      "version": "v1.0.0",
+      "licence": "GPLv3",
+      "platforms": [
+        "macOS",
+        "Windows",
+        "Linux",
+        "Web"
+      ],
+      "icon": "./icons/meridian.svg",
+      "preview": "./assets/meridian-preview.png",
+      "siteUrl": "https://sisstem88.github.io/Meridian/",
+      "repo": "Sisstem88/Meridian",
+      "releasesUrl": "https://github.com/Sisstem88/Meridian/releases"
     }
   ]
 }
