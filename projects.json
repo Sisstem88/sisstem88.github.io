@@ -45,7 +45,7 @@
       "tagline": "Branchable spatial DAG AI studio running locally on llama.cpp. Preview live sandboxed artefacts and manage GGUF models from source with no bundler step.",
       "category": "AI Studio",
       "status": "Early Access",
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "licence": "MIT",
       "platforms": [
         "Linux",
