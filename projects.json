@@ -78,6 +78,25 @@
       "siteUrl": "https://sisstem88.github.io/Meridian/",
       "repo": "Sisstem88/Meridian",
       "releasesUrl": "https://github.com/Sisstem88/Meridian/releases"
+    },
+    {
+      "id": "weft",
+      "name": "Weft",
+      "tagline": "Spreadsheets are not the answer for tracking real work. Structured local trackers that weave together through shared entities, backed by DuckDB and a built-in MCP server.",
+      "category": "Operations",
+      "status": "Beta",
+      "version": "v0.1.0",
+      "licence": "GPLv3",
+      "platforms": [
+        "macOS",
+        "Windows",
+        "Linux"
+      ],
+      "icon": "./icons/weft.svg",
+      "preview": "./assets/weft-preview.png",
+      "siteUrl": "https://sisstem88.github.io/weft/",
+      "repo": "Sisstem88/weft",
+      "releasesUrl": "https://github.com/Sisstem88/weft/releases"
     }
   ]
 }
